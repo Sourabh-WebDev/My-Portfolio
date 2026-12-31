@@ -2,6 +2,7 @@
 
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useEffect, useState } from 'react';
+import { BURN_SECONDS, PaperBurn } from './PaperBurn';
 import { Icon3D } from './Icon3D';
 import { techIcons } from './Illustrations';
 
@@ -12,7 +13,8 @@ import { techIcons } from './Illustrations';
  *  1. intro     – a small window (the viewport scaled down) sits over a giant monogram
  *  2. playing   – skill slides drop out of the window one after another
  *  3. expanding – the final name slide grows to fill the screen
- *  4. done      – overlay fades out and unmounts, scrolling is restored
+ *  4. burning   – the paper name slide burns away, revealing the page behind it
+ *  5. done      – overlay unmounts, scrolling is restored
  */
 
 const SLIDES = [
@@ -35,7 +37,7 @@ const EXPAND = 0.7; // s – window → full screen
 
 export function PageLoader() {
     const reduceMotion = useReducedMotion();
-    const [phase, setPhase] = useState<'intro' | 'playing' | 'expanding' | 'done'>('intro');
+    const [phase, setPhase] = useState<'intro' | 'playing' | 'expanding' | 'burning' | 'done'>('intro');
     const [current, setCurrent] = useState(0);
 
     useEffect(() => {
@@ -49,13 +51,15 @@ export function PageLoader() {
         root.style.overflow = 'hidden';
 
         const expandAt = (START_DELAY + (SLIDES.length - 1) * STEP + DROP + HOLD) * 1000;
+        const burnAt = expandAt + EXPAND * 1000 + 250;
         const timers = [
             setTimeout(() => setPhase('playing'), 50),
             setTimeout(() => setPhase('expanding'), expandAt),
+            setTimeout(() => setPhase('burning'), burnAt),
             setTimeout(() => {
                 setPhase('done');
                 root.style.overflow = prevOverflow;
-            }, expandAt + EXPAND * 1000 + 150),
+            }, burnAt + BURN_SECONDS * 1000 + 50),
         ];
 
         return () => {
@@ -64,7 +68,9 @@ export function PageLoader() {
         };
     }, [reduceMotion]);
 
-    const playing = phase === 'playing' || phase === 'expanding';
+    const burning = phase === 'burning';
+    const expanded = phase === 'expanding' || burning;
+    const playing = phase === 'playing' || expanded;
     const counter = Math.min(current + 1, SLIDES.length);
 
     return (
@@ -72,14 +78,14 @@ export function PageLoader() {
             {phase !== 'done' && (
                 <motion.div
                     key="loader"
-                    className="fixed inset-0 z-200 bg-background overflow-hidden select-none"
+                    className={`fixed inset-0 z-200 overflow-hidden select-none ${burning ? 'pointer-events-none' : 'bg-background'}`}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 0.45, ease: 'easeOut' }}
+                    transition={{ duration: 0.15 }}
                     aria-hidden="true"
                 >
                     {/* ── Giant monogram behind the window ── */}
                     <motion.div
-                        className="absolute inset-0 flex items-center justify-center"
+                        className={`absolute inset-0 flex items-center justify-center ${burning ? 'invisible' : ''}`}
                         initial={{ opacity: 0, scale: 1.08 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ duration: 0.6, ease: 'easeOut' }}
@@ -98,24 +104,12 @@ export function PageLoader() {
                     {/* ── Window: the full viewport scaled down, grows to fill the screen ── */}
                     <div
                         className={`absolute inset-0 overflow-hidden transition-transform ease-[cubic-bezier(0.76,0,0.24,1)] ${
-                            phase === 'expanding' ? 'scale-100' : 'scale-[0.5] md:scale-[0.28]'
+                            expanded ? 'scale-100' : 'scale-[0.5] md:scale-[0.28]'
                         }`}
                         style={{ transitionDuration: `${EXPAND * 1000}ms` }}
                     >
-                        {/* Final slide – revealed after every skill has dropped */}
-                        <div className="absolute inset-0 flex flex-col items-center justify-center bg-background text-center px-6">
-                            <p className="text-sm md:text-base font-semibold tracking-[0.4em] uppercase text-primary mb-6">
-                                Portfolio
-                            </p>
-                            <p className="font-black leading-[0.9] tracking-[-0.04em]" style={{ fontSize: 'clamp(3.5rem, 13vw, 14rem)' }}>
-                                <span className="gradient-text">Sourabh</span>
-                                <br />
-                                <span className="text-foreground">Verma</span>
-                            </p>
-                            <p className="mt-8 text-base md:text-xl tracking-[0.3em] uppercase text-muted-foreground">
-                                Full Stack Developer
-                            </p>
-                        </div>
+                        {/* Final slide – a paper sheet revealed after every skill has dropped */}
+                        <PaperBurn burning={burning} />
 
                         {/* Skill slides – first one on top */}
                         {SLIDES.map(({ skill, label }, i) => {
@@ -154,7 +148,7 @@ export function PageLoader() {
                     {/* ── Corner labels ── */}
                     <motion.div
                         className="absolute inset-x-6 md:inset-x-10 bottom-6 md:bottom-8 flex justify-between items-end text-[10px] md:text-xs tracking-[0.3em] uppercase text-muted-foreground/70"
-                        animate={{ opacity: phase === 'expanding' ? 0 : 1 }}
+                        animate={{ opacity: expanded ? 0 : 1 }}
                         transition={{ duration: 0.25 }}
                     >
                         <span>Sourabh Verma</span>

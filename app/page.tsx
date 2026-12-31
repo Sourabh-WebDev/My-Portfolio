@@ -1,6 +1,7 @@
 import { PageLoader } from '@/components/PageLoader';
 import { CursorEffect } from '@/components/CursorEffect';
 import { Navigation } from '@/components/Navigation';
+import { SunsetBackground } from '@/components/SunsetBackground';
 import { ScrollProgress } from '@/components/ScrollProgress';
 import { HeroSection } from '@/components/sections/Hero';
 import { AboutSection } from '@/components/sections/About';
@@ -14,7 +15,8 @@ import { Footer } from '@/components/Footer';
 
 export default function Home() {
   return (
-    <main className="bg-background text-foreground">
+    <main className="relative isolate bg-background text-foreground">
+      <SunsetBackground />
       <PageLoader />
       <CursorEffect />
       <ScrollProgress />

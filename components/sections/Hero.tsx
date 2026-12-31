@@ -1,7 +1,6 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { AnimatedBackgroundScene } from '../3d/AnimatedBackground';
 import { DeveloperIllustration } from '../Illustrations';
 import { ParallaxOrbs, ParallaxLayer, SectionAtmosphere } from '../ParallaxOrbs';
 
@@ -9,7 +8,7 @@ import { ParallaxOrbs, ParallaxLayer, SectionAtmosphere } from '../ParallaxOrbs'
  * HeroSection Component
  *
  * Features:
- * - 3D animated background using React Three Fiber
+ * - Transparent, so the page-wide SunsetBackground shows through
  * - Staggered text animations on page load
  * - Smooth scroll-to-section navigation
  *
@@ -29,11 +28,6 @@ export function HeroSection() {
       data-cursor="Scroll to explore"
       className="relative min-h-screen flex items-center overflow-hidden pt-20"
     >
-      {/* 3D Background */}
-      <div className="absolute inset-0 pointer-events-none">
-        <AnimatedBackgroundScene />
-      </div>
-      <div className="absolute inset-0 bg-linear-to-b from-background/0 via-background/20 to-background pointer-events-none" />
 
       {/* Parallax ambient orbs */}
       <ParallaxOrbs orbs={[
@@ -95,7 +89,7 @@ export function HeroSection() {
               </motion.a>
               <motion.a
                 href="#contact"
-                className="px-8 py-3 rounded-lg border border-primary text-primary font-semibold hover:bg-primary/10 transition-colors"
+                className="px-8 py-3 rounded-lg border border-primary bg-background/70 text-primary font-semibold hover:bg-background/90 transition-colors"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
               >
